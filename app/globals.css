@@ -1,0 +1,474 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  /* Workflowy-accurate light theme (only) */
+  --background: 0 0% 100%;
+  --foreground: 220 9% 14%;
+  --muted: 220 13% 96%;
+  --muted-foreground: 220 9% 46%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 220 9% 14%;
+  --card: 0 0% 100%;
+  --card-foreground: 220 9% 14%;
+  --border: 220 13% 91%;
+  --input: 220 13% 91%;
+  --ring: 220 9% 46%;
+  --accent: 220 13% 96%;
+  --accent-foreground: 220 9% 14%;
+
+  --bullet: 220 9% 70%;
+  --bullet-hover: 220 9% 30%;
+  --indent: 220 13% 91%;
+
+  --tag: 210 100% 96%;
+  --tag-foreground: 210 100% 40%;
+  --mention: 280 60% 96%;
+  --mention-foreground: 280 60% 40%;
+
+  --radius: 0.5rem;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html,
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  font-family:
+    var(--font-inter),
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+
+/* ----- Outliner -------------------------------------------------- */
+
+.bl-outline {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.bl-node-row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px 20px 1fr;
+  align-items: start;
+  gap: 2px;
+  padding: 1px 0;
+  border-radius: 4px;
+}
+
+/* ----- Caret (chevron) — parents only --------------------------- */
+
+.bl-caret {
+  display: inline-flex;
+  width: 16px;
+  height: 26px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  transition:
+    opacity 100ms ease,
+    transform 120ms ease;
+  user-select: none;
+}
+
+/* Show the chevron on parents (and on hover). Leaves never show one. */
+.bl-node-row[data-has-children="true"] .bl-caret {
+  opacity: 0.55;
+}
+
+.bl-node-row[data-has-children="true"]:hover .bl-caret {
+  opacity: 1;
+}
+
+.bl-caret[data-collapsed="true"] {
+  transform: rotate(-90deg);
+}
+
+/* ----- Bullet dot — click to zoom, drag to move ----------------- */
+
+.bl-bullet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 26px;
+  cursor: pointer;
+  user-select: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.bl-bullet-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: hsl(var(--bullet));
+  transition:
+    box-shadow 100ms ease,
+    background 100ms ease;
+}
+
+.bl-bullet:hover .bl-bullet-dot {
+  background: hsl(var(--bullet-hover));
+  box-shadow: 0 0 0 6px hsl(var(--accent));
+}
+
+/* Faint halo when there are children that are currently collapsed */
+.bl-bullet[data-collapsed-children="true"] .bl-bullet-dot {
+  box-shadow: 0 0 0 5px hsl(220 13% 88%);
+}
+
+.bl-bullet[data-collapsed-children="true"]:hover .bl-bullet-dot {
+  box-shadow: 0 0 0 6px hsl(var(--accent));
+}
+
+/* ----- Kebab (•••) on hover, outside the row to the left -------- */
+
+.bl-kebab {
+  position: absolute;
+  top: 2px;
+  left: -18px;
+  width: 16px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  border: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+  transition:
+    opacity 100ms ease,
+    background 100ms ease;
+}
+
+.bl-node-row:hover .bl-kebab,
+.bl-kebab[data-state="open"] {
+  opacity: 1;
+}
+
+.bl-kebab:hover {
+  background: hsl(var(--accent));
+  color: hsl(var(--foreground));
+}
+
+.bl-content {
+  outline: none;
+  min-height: 26px;
+  padding: 2px 4px 2px 0;
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.bl-content[data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  color: hsl(var(--muted-foreground));
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.bl-node-row[data-completed="true"] .bl-content {
+  color: hsl(var(--muted-foreground));
+  text-decoration: line-through;
+}
+
+.bl-note {
+  display: block;
+  color: hsl(var(--muted-foreground));
+  font-size: 13px;
+  line-height: 1.5;
+  padding: 1px 4px 4px 0;
+  outline: none;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.bl-note[data-placeholder]:empty::before {
+  content: attr(data-placeholder);
+  opacity: 0.5;
+}
+
+.bl-children {
+  position: relative;
+  margin-left: 12px;
+  padding-left: 12px;
+  border-left: 1px solid transparent;
+}
+
+.bl-children::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: hsl(var(--indent));
+  pointer-events: none;
+}
+
+.bl-children:hover::before {
+  background: hsl(var(--bullet));
+}
+
+/* ----- Tags / mentions ------------------------------------------ */
+
+.bl-tag {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  padding: 0 4px;
+  background: hsl(var(--tag));
+  color: hsl(var(--tag-foreground));
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 0.92em;
+}
+
+.bl-mention {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  padding: 0 4px;
+  background: hsl(var(--mention));
+  color: hsl(var(--mention-foreground));
+  font-weight: 500;
+  cursor: pointer;
+  font-size: 0.92em;
+}
+
+/* ----- Drag indicators ------------------------------------------ */
+
+.bl-drop-line {
+  height: 2px;
+  background: hsl(220 100% 55%);
+  border-radius: 1px;
+  margin: 0 0 0 24px;
+  pointer-events: none;
+}
+
+.bl-drop-nest {
+  outline: 2px solid hsl(220 100% 55%);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* ----- Inline formatting ---------------------------------------- */
+
+.bl-content b,
+.bl-content strong {
+  font-weight: 700;
+}
+
+.bl-content i,
+.bl-content em {
+  font-style: italic;
+}
+
+.bl-content u {
+  text-decoration: underline;
+}
+
+.bl-content s {
+  text-decoration: line-through;
+}
+
+.bl-content code {
+  background: hsl(var(--muted));
+  padding: 1px 4px;
+  border-radius: 3px;
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.92em;
+}
+
+.bl-content a {
+  color: hsl(220 100% 55%);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ----- Headings (via slash command / node menu) ----------------- */
+
+.bl-node-row[data-node-type="h1"] .bl-content {
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.bl-node-row[data-node-type="h2"] .bl-content {
+  font-size: 1.3em;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.bl-node-row[data-node-type="h3"] .bl-content {
+  font-size: 1.12em;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.bl-node-row[data-node-type="paragraph"] .bl-bullet-dot {
+  opacity: 0;
+}
+
+.bl-node-row[data-node-type="todo"] .bl-bullet {
+  position: relative;
+}
+
+.bl-node-row[data-node-type="todo"] .bl-bullet-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 3px;
+  background: transparent;
+  border: 1.5px solid hsl(var(--bullet));
+  box-shadow: none;
+}
+
+.bl-node-row[data-node-type="todo"] .bl-bullet:hover .bl-bullet-dot {
+  border-color: hsl(var(--bullet-hover));
+  background: transparent;
+  box-shadow: none;
+}
+
+.bl-node-row[data-node-type="todo"][data-completed="true"] .bl-bullet-dot {
+  background: hsl(var(--bullet-hover));
+  border-color: hsl(var(--bullet-hover));
+}
+
+/* Checkmark glyph for completed todos */
+.bl-node-row[data-node-type="todo"][data-completed="true"] .bl-bullet::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 4px;
+  border-left: 1.5px solid #fff;
+  border-bottom: 1.5px solid #fff;
+  transform: rotate(-45deg);
+  top: 9px;
+  left: 6px;
+  pointer-events: none;
+}
+
+/* Numbered list — replaces the dot with an auto-counter */
+.bl-children {
+  counter-reset: bl-li;
+}
+
+.bl-node-row[data-node-type="numbered"] {
+  counter-increment: bl-li;
+}
+
+.bl-node-row[data-node-type="numbered"] .bl-bullet-dot {
+  display: none;
+}
+
+.bl-node-row[data-node-type="numbered"] .bl-bullet::before {
+  content: counter(bl-li) ".";
+  color: hsl(var(--muted-foreground));
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bl-node-row[data-node-type="quote"] .bl-content {
+  border-left: 3px solid hsl(var(--bullet));
+  padding-left: 10px;
+  color: hsl(var(--muted-foreground));
+  font-style: italic;
+}
+
+.bl-node-row[data-node-type="code"] .bl-content {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: hsl(var(--muted));
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+
+/* ----- Scrollbar / misc ----------------------------------------- */
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(var(--border));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--muted-foreground));
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ----- Selection ----------------------------------------------- */
+
+::selection {
+  background: hsl(220 100% 90%);
+}
+
+/* ----- Slash menu / palette ------------------------------------ */
+
+[cmdk-root] {
+  width: 100%;
+}
+
+[cmdk-input] {
+  width: 100%;
+  background: transparent;
+  outline: none;
+  font-size: 14px;
+  padding: 10px 12px;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+[cmdk-item] {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+[cmdk-item][data-selected="true"] {
+  background: hsl(var(--accent));
+}
+
+[cmdk-group-heading] {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: hsl(var(--muted-foreground));
+  padding: 8px 12px 4px;
+}
